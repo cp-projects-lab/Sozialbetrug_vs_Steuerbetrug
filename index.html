@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<!-- Sozial vs. Steuer · v1.3 · 12.12.2026, 19:00 (Berlin) · by C.P. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sozial vs. Steuer · EU</title>
+<meta name="description" content="Sozialleistungsbetrug, Steuerlücke und Staatshaushalt in der EU im Vergleich. Mit Quellen.">
+<style>
+  :root {
+    --bg: #0d0620;
+    --surface: #160b2e;
+    --surface2: #21123f;
+    --line: #3a2766;
+    --text: #f3ecff;
+    --muted: #b7a8d9;
+    --sozial: #e8608f;
+    --steuer: #2a9fd6;
+    --glow: #ff7ad9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      linear-gradient(180deg, #0d0620 0%, #1b0b3a 55%, #2a0d45 100%) fixed;
+    min-height: 100vh;
+  }
+  /* Synthwave-Gitter unten */
+  body::before {
+    content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 38vh; z-index: -1;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,122,217,.18) 0 1px, transparent 1px 60px),
+      repeating-linear-gradient(0deg, rgba(255,122,217,.18) 0 1px, transparent 1px 30px);
+    transform: perspective(300px) rotateX(60deg); transform-origin: bottom;
+    mask-image: linear-gradient(to top, #000, transparent);
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; padding: 28px 0 8px; }
+  h1 {
+    margin: 0; font-size: clamp(30px, 6vw, 52px); letter-spacing: .02em;
+    background: linear-gradient(90deg, #ffb86b, #ff7ad9 50%, #7ad7ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 14px rgba(255,122,217,.35));
+  }
+  .sub { color: var(--muted); margin: 6px 0 0; }
+  h2 { font-size: 22px; margin: 40px 0 6px; }
+  h3 { font-size: 17px; margin: 18px 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 14px; }
+  .card { background: rgba(22,11,46,.88); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+  button.chip {
+    font: inherit; font-size: 14px; color: var(--text); background: var(--surface2);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer;
+  }
+  button.chip[aria-pressed="true"] { border-color: var(--glow); box-shadow: 0 0 10px rgba(255,122,217,.45); background: #3a1650; }
+  button.chip:focus-visible { outline: 2px solid #7ad7ff; outline-offset: 2px; }
+  .chip.small { font-size: 13px; padding: 4px 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .tile { background: var(--surface2); border-radius: 10px; padding: 12px; }
+  .tile .v { font-size: 26px; font-weight: 700; }
+  .tile .l { color: var(--muted); font-size: 13px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+  .bars { display: grid; gap: 10px; }
+  .bar { display: grid; grid-template-columns: minmax(150px, 38%) 1fr; gap: 10px; align-items: center; cursor: default; }
+  .bar .name { font-size: 14px; }
+  .bar .name small { display: block; color: var(--muted); font-size: 12px; }
+  .track { position: relative; height: 22px; }
+  .fill { position: absolute; left: 0; top: 3px; height: 16px; border-radius: 0 4px 4px 0; min-width: 2px; }
+  .fill.geschaetzt { background-image: repeating-linear-gradient(45deg, rgba(13,6,32,.55) 0 3px, transparent 3px 7px); }
+  .fill.leer { border: 1.5px dashed var(--muted); background: transparent; width: 100%; border-radius: 4px; opacity: .5; }
+  .val { position: absolute; top: 1px; font-size: 13px; white-space: nowrap; color: var(--text); }
+  .note { font-size: 14px; color: var(--muted); margin-top: 14px; }
+  .highlight { background: rgba(255,122,217,.1); border-left: 3px solid var(--glow); padding: 10px 12px; border-radius: 6px; margin-top: 14px; }
+  #tip {
+    position: fixed; pointer-events: none; z-index: 9; max-width: 320px; font-size: 13px;
+    background: #0b0519; border: 1px solid var(--glow); border-radius: 8px; padding: 8px 10px; display: none;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  a { color: #7ad7ff; }
+  ul.tight li { margin: 6px 0; }
+  details summary { cursor: pointer; color: #7ad7ff; }
+  .badge { font-size: 12px; white-space: nowrap; }
+  .badge.s3 { color: #7ee2b8; } .badge.s2 { color: #ffd479; } .badge.s1 { color: #ff8f8f; }
+  #quellen td { vertical-align: top; } #quellen small { color: var(--muted); }
+  :target td { background: rgba(255,122,217,.15); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 50px; }
+  @media (max-width: 560px) { .bar { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sozial vs. Steuer</h1>
+    <p class="sub">Wie groß ist Sozialbetrug wirklich, verglichen mit Steuerlücke und Haushalt? Zahlen mit Quellen.</p>
+  </header>
+
+  <!-- 1. Fokusland -->
+  <h2>1 · Fokusland</h2>
+  <p class="lead">Rosa = Sozialleistungen. Blau = Steuern. Voll = aufgedeckt. Schraffiert = geschätzt (inkl. Dunkelfeld).</p>
+  <div class="card">
+    <div class="row" id="fokusTabs" role="group" aria-label="Land wählen"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--sozial)"></span>Sozialleistungen</span>
+      <span><span class="sw" style="background:var(--steuer)"></span>Steuern / Abgaben</span>
+      <span><span class="sw" style="background:var(--muted)"></span>voll = aufgedeckt</span>
+      <span><span class="sw fill geschaetzt" style="position:static;background-color:var(--muted)"></span>schraffiert = geschätzt</span>
+    </div>
+    <div class="row">
+      <span style="color:var(--muted);font-size:14px">Skala:</span>
+      <button class="chip small" id="skLin" aria-pressed="true">normal</button>
+      <button class="chip small" id="skLog" aria-pressed="false">logarithmisch (kleine Werte sichtbar)</button>
+    </div>
+    <div class="bars" id="fokusBars"></div>
+    <div class="highlight" id="fokusFazit"></div>
+  </div>
+
+  <!-- 2. EU -->
+  <h2>2 · Mehrwertsteuer-Lücke in allen 27 EU-Staaten</h2>
+  <p class="lead">Die einzige Betrugs-nahe Zahl, die für alle Länder gleich berechnet wird. Jahr 2023.</p>
+  <div class="card">
+    <div class="row" role="group" aria-label="Maß wählen">
+      <button class="chip" data-m="gap" aria-pressed="true">in Mrd. €</button>
+      <button class="chip" data-m="gapPct" aria-pressed="false">in % der fälligen MwSt</button>
+      <button class="chip" data-m="proAusgaben" aria-pressed="false">in % der Staatsausgaben</button>
+    </div>
+    <div class="row" id="landChips" role="group" aria-label="Länder filtern"></div>
+    <div class="bars" id="euBars"></div>
+    <details style="margin-top:14px"><summary>Als Tabelle zeigen</summary><div id="euTable" style="overflow-x:auto;margin-top:10px"></div></details>
+    <p class="note">Luxemburg: keine Zahl, die Kommission hält die Schätzung für unplausibel. Staatsausgaben von Nicht-Euro-Ländern sind mit dem Jahresdurchschnittskurs 2024 umgerechnet (ungefähr).</p>
+  </div>
+
+  <!-- 3. Begriffe -->
+  <h2>3 · Was zählt als was?</h2>
+  <div class="card">
+    <ul class="tight">
+      <li><b>Sozialleistungsbetrug</b>: Jemand macht falsche Angaben, um Geld vom Staat zu bekommen, z. B. Einkommen oder Vermögen verschweigen. Das ist Betrug nach § 263 StGB. Wer eine Änderung nur zu spät meldet, begeht oft nur eine Ordnungswidrigkeit (§ 63 SGB II).</li>
+      <li><b>Steuerhinterziehung</b>: Jemand macht dem Finanzamt falsche Angaben oder gar keine und zahlt dadurch zu wenig Steuern (§ 370 AO). <b>Nicht</b> gemeint ist legales Steuersparen (Steuervermeidung).</li>
+      <li><b>Schwarzarbeit</b>: Arbeit ohne Anmeldung (Schwarzarbeitsgesetz § 1). Das kann <b>dreierlei zugleich</b> sein: Steuerhinterziehung (Lohn nicht versteuert), Beitragsbetrug (Arbeitgeber zahlt keine Sozialbeiträge, § 266a StGB) und Sozialleistungsbetrug, wenn die Person nebenbei Bürgergeld bezieht.</li>
+      <li><b>In dieser Grafik</b> zählt Schwarzarbeit (Zoll/FKS) zu <b>Steuern/Abgaben</b>, weil der Schaden vor allem aus fehlenden Steuern und Sozialbeiträgen besteht. In Frankreich zählt sie zum Sozialbetrug. Darum steht das in den Hover-Infos dabei.</li>
+    </ul>
+  </div>
+
+  <!-- 4. Vorsicht -->
+  <h2>4 · Vorsicht beim Vergleichen</h2>
+  <div class="card">
+    <ul class="tight">
+      <li><b>Aufgedeckt ist nicht gleich Gesamtschaden.</b> Behörden finden nur einen Teil. Fair ist: aufgedeckt mit aufgedeckt vergleichen, geschätzt mit geschätzt.</li>
+      <li><b>Für Bürgergeld-Betrug gibt es keine offizielle Dunkelfeld-Schätzung.</b> Wer eine große Zahl nennt, rechnet meist selbst hoch. Frankreich hat so eine Schätzung (HCFiPS), Deutschland nicht.</li>
+      <li><b>Die MwSt-Lücke ist nicht nur Betrug.</b> Sie enthält auch Firmenpleiten, Fehler und legale Tricks. Betrug ist aber ein großer Teil.</li>
+      <li><b>„Steuerhinterziehung 100 Mrd. €“ ist keine amtliche Zahl.</b> Deutschland misst seine Steuerlücke nicht offiziell (anders als z. B. Großbritannien oder Schweden).</li>
+      <li><b>Überzahlung ist nicht gleich Betrug.</b> Viele Überzahlungen beim Bürgergeld kommen von verspäteten Meldungen oder Fehlern, auch der Jobcenter.</li>
+      <li><b>Länder messen verschieden.</b> Frankreichs Zahlen zum Sozialbetrug enthalten auch Schwarzarbeit von Firmen. Österreichs Zahl ist nur, was die Polizei-Taskforce aufklärt.</li>
+    </ul>
+  </div>
+
+  <!-- 4. Talking Points -->
+  <h2>5 · Talking Points</h2>
+  <div class="card">
+    <ul class="tight">
+      <li>Deutschland gab 2024 rund <b>46,9 Mrd. €</b> für Bürgergeld aus. Per Datenabgleich aufgedeckte Überzahlungen: <b>61,5 Mio. €</b>, also gut 0,1 %. <small>(<a href="#q-drs1069">Bundestag</a>, <a href="#q-ba2024">BA</a>)</small></li>
+      <li>Allein die <b>Mehrwertsteuer-Lücke</b> lag 2023 bei <b>31,3 Mrd. €</b>. Das ist zwei Drittel der gesamten Bürgergeld-Ausgaben. <small>(<a href="#q-vatgap">EU-Kommission</a>)</small></li>
+      <li>Auch im <b>Hellfeld</b> ist der Abstand groß: Steuerfahndung (2,5 Mrd. €) und Zoll/FKS (0,77 Mrd. €) finden über 50-mal so viel wie der Bürgergeld-Datenabgleich.</li>
+      <li>Frankreich <b>schätzt</b> Sozialbetrug amtlich: ~14 Mrd. €, davon über die Hälfte Beitragsbetrug von <b>Firmen</b>. Leistungsbetrug durch Versicherte: ~5 Mrd. €. <small>(<a href="#q-hcfips2025">HCFiPS</a>)</small></li>
+      <li><b>Die Definition lenkt die Debatte:</b> In Frankreich zählt Schwarzarbeit von Firmen zum Sozialbetrug, in Deutschland meint das Wort fast nur Leistungsbeziehende. Wer „Sozialbetrug“ sagt, sollte sagen, welchen.</li>
+      <li>Forderung, die sich daraus ergibt: Deutschland sollte eine <b>amtliche Steuerlücken-Schätzung</b> einführen, wie UK und Schweden. Ohne Zahl keine sachliche Debatte.</li>
+    </ul>
+  </div>
+
+  <!-- 5. Quellen -->
+  <h2>6 · Quellen und Datenqualität</h2>
+  <p class="lead">Jede Zahl hat eine Quelle und ein Urteil. <b>Primär</b> = Behörde selbst. <b>Hellfeld</b> = nur Aufgedecktes. <b>Reliabel</b> = gleiche Messung, gleiches Ergebnis. <b>Valide</b> = misst, was gemeint ist. <b>FAIR</b> = auffindbar, zugänglich, maschinenlesbar, wiederverwendbar.</p>
+  <div class="card" style="overflow-x:auto"><table id="quellen"><thead><tr><th>#</th><th>Quelle</th><th>Art</th><th>Qualität</th><th>FAIR</th><th>Urteil</th></tr></thead><tbody></tbody></table></div>
+
+  <footer>Sozial vs. Steuer v1.3 · Stand 12.12.2026 · by C.P. · Zahlen ohne Gewähr, Korrekturen gern als Issue.</footer>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+// ===== DATEN (hier neue Zahlen eintragen) =====
+// Sozial vs. Steuer – Daten
+// Stand: 11.12.2026, 17:00 (Berlin) · by C.P.
+// Alle Beträge in Milliarden Euro (Mrd. €).
+// art: "entdeckt" = von Behörden festgestellt (Hellfeld)
+//      "geschätzt" = Schätzung inkl. Dunkelfeld
+// seite: "sozial" = Betrug bei Sozialleistungen, "steuer" = Steuern / Abgaben
+
+// Qualität je Quelle:
+//   typ:     "Primär" = Behörde/Statistikamt selbst, "Sekundär" = Presse/Dritte berichten darüber
+//   misst:   "Hellfeld" = nur Aufgedecktes, "Schätzung" = Modell inkl. Dunkelfeld, "Ausgaben" = Haushaltszahl
+//   stufe:   3 = hoch, 2 = mittel, 1 = niedrig (Gesamturteil zu Verlässlichkeit + Vergleichbarkeit)
+//   fair:    wie gut Findable, Accessible, Interoperable, Reusable erfüllt sind
+const QUELLEN = {
+  drs1069: { titel: "Bundestag Drs. 21/1069 (28.07.2025): Antwort der Bundesregierung, Bürgergeld-Ausgaben 2024", url: "https://dserver.bundestag.de/btd/21/010/2101069.pdf",
+    typ: "Primär", misst: "Ausgaben", stufe: 3, fair: "mittel (PDF, offen zugänglich, keine Rohdaten)",
+    urteil: "Amtliche Summe der Zahlungsansprüche (46.922.883.477 €). Sehr verlässlich." },
+  ba2024: { titel: "Bundesagentur für Arbeit: Bekämpfung von Leistungsmissbrauch im SGB II, Jahresbilanz 2024 (Stand 01.01.2025)", url: "https://cdn.table.media/assets/wp-content/uploads/2025/02/26155334/BA_Leistungsmissbrauch.pdf",
+    typ: "Primär", misst: "Hellfeld", stufe: 2, fair: "niedrig (internes BA-Dokument, nur über Table.Media veröffentlicht)",
+    urteil: "Zählung ist verlässlich. Misst aber nur, was Jobcenter finden, nicht den Gesamtbetrug. Kommunale Jobcenter teils nicht enthalten." },
+  bande: { titel: "Bundesregierung, Antwort auf Kleine Anfrage der Grünen, berichtet von epd (28.07.2025)", url: "https://www.evangelisch.de/inhalte/245967/28-07-2025/bandenmaessiger-missbrauch-von-buergergeld-421-faellen-erfasst",
+    typ: "Sekundär", misst: "Hellfeld", stufe: 2, fair: "niedrig",
+    urteil: "Nennt 421 bandenmäßige Fälle 2024. Die BA-Bilanz nennt 226. Andere Abgrenzung, Zahlen also nicht 1:1 vergleichbar." },
+  zoll2024: { titel: "Bundesregierung: Zoll-Jahresbilanz 2024 (03.06.2025), Schaden durch Schwarzarbeit 766 Mio. €", url: "https://www.bundesregierung.de/breg-de/aktuelles/klingbeil-zoll-jahresbilanz-2351558",
+    typ: "Primär", misst: "Hellfeld", stufe: 2, fair: "niedrig (Pressetext, keine Aufschlüsselung)",
+    urteil: "Amtlich, aber ohne Aufteilung in Steuern, Sozialbeiträge und Sozialleistungen. Abhängig von Kontrolldichte des Zolls." },
+  stfa2023: { titel: "BMF-Monatsbericht Oktober 2024: Verfolgung von Steuerstraftaten 2023 (Mehrsteuern Steuerfahndung)", url: "https://www.bundesfinanzministerium.de/Monatsberichte/Ausgabe/2024/10/Inhalte/Kapitel-3-Analysen/3-1-verfolgung-von-steuerstraftaten-2023.html",
+    typ: "Primär", misst: "Hellfeld", stufe: 2, fair: "mittel (jährliche Reihe, HTML/PDF)",
+    urteil: "Amtliche Jahresreihe der Länder-Steuerfahndung. Nur Aufgedecktes, hängt stark von Personal der Fahndung ab." },
+  vatgap: { titel: "EU-Kommission: VAT Gap in Europe, Ausgabe 2025 (Daten 2023), DOI 10.2778/7868422", url: "https://taxation-customs.ec.europa.eu/taxation/vat/fight-against-vat-fraud/vat-gap_en",
+    typ: "Primär", misst: "Schätzung", stufe: 3, fair: "hoch (DOI, offene Methode, jährliche Reihe)",
+    urteil: "Gleiche Methode für alle 27 Staaten, daher gut vergleichbar. Modellschätzung (Soll minus Ist), wird jährlich revidiert. Enthält auch Pleiten und Fehler, nicht nur Betrug." },
+  hib100: { titel: "Bundestag hib 545/2026: Antrag der Grünen (Drs. 21/6656) nennt ~100 Mrd. € Steuerhinterziehung", url: "https://www.bundestag.de/presse/hib/kurzmeldungen-1193398",
+    typ: "Sekundär", misst: "Schätzung", stufe: 1, fair: "niedrig",
+    urteil: "Politische Größenordnung ohne veröffentlichte Methode. In der Debatte kursieren 30 bis über 200 Mrd. €. Nur als Orientierung nutzen." },
+  bh2026: { titel: "Bundesregierung: Fragen und Antworten zum Bundeshaushalt 2026", url: "https://www.bundesregierung.de/breg-de/schwerpunkte/wirksam-regieren/bundeshaushalt-2026-2374030",
+    typ: "Primär", misst: "Ausgaben", stufe: 3, fair: "mittel",
+    urteil: "Beschlossener Haushalt, „knapp 525 Mrd. €“. Die Seite nennt an anderer Stelle 520,5 Mrd. €." },
+  eurostat: { titel: "Eurostat: Staatsausgaben 2024 in % des BIP (Pressemitteilung 21.10.2025, Datensatz gov_10a_main). Euro-Werte selbst berechnet", url: "https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_main_esms.htm",
+    typ: "Primär", misst: "Ausgaben", stufe: 3, fair: "hoch (offene API, Metadaten, Lizenz CC BY)",
+    urteil: "Goldstandard für EU-Vergleiche (ESVG 2010). Euro-Beträge hier aus BIP × Quote berechnet, Nicht-Euro-Länder mit EZB-Kurs 2024 umgerechnet." },
+  caf2024: { titel: "Cnaf (Familienkasse Frankreich), Pressemappe 05.05.2025: 449 Mio. € aufgedeckter Betrug 2024", url: "https://caf.fr/sites/default/files/medias/cnaf/250505%20DPLa%20lutte%20contre%20la%20fraude%20%C3%A0%20la%20Caf%20%C3%A9volue%20avec%20la%20solidarit%C3%A9%20%C3%A0%20la%20source%20et%20le%20SNLFE.pdf",
+    typ: "Primär", misst: "Hellfeld", stufe: 2, fair: "niedrig (Pressemappe)",
+    urteil: "Amtlich, 49.030 Betrugsfälle. Nur Aufgedecktes. Zusätzlich 1,68 Mrd. € Überzahlungen durch Fehler (kein Betrug)." },
+  hcfips2025: { titel: "HCFiPS: Note annuelle fraude sociale (Jan. 2026, Daten v. a. 2024)", url: "https://www.strategie-plan.gouv.fr/files/files/Publications/2026/2026-01-13%20-%20HCFiPS%20-%20note%20annuelle%20fraude%20sociale/HCFIPS%20-%20Synth%C3%A8se%20Fraude%20sociale%202025%20-%20Version%20finalis%C3%A9e_0.pdf",
+    typ: "Primär", misst: "Schätzung", stufe: 3, fair: "mittel (PDF, Methode beschrieben, jährliche Reihe)",
+    urteil: "Amtliche Dunkelfeld-Schätzung, Teile über Stichproben-Kontrollen. Deutschland hat nichts Vergleichbares. Noch nicht alle Bereiche abgedeckt." },
+  bocquet: { titel: "Public Sénat (27.09.2024): Senator Éric Bocquet schätzt Steuerbetrug auf 60–80 Mrd. €", url: "https://www.publicsenat.fr/actualites/economie/une-corruption-lente-et-insidieuse-un-rapport-evalue-la-fraude-sociale-a-13-milliards-deuros-par-an",
+    typ: "Sekundär", misst: "Schätzung", stufe: 1, fair: "niedrig",
+    urteil: "Politische Schätzung, keine veröffentlichte Methode. Frankreich hat keine amtliche Gesamtschätzung zum Steuerbetrug." },
+  at_solbe: { titel: "ORF (11.08.2025): Bilanz Innenministerium, Taskforce Sozialleistungsbetrug 2024", url: "https://orf.at/stories/3402236",
+    typ: "Sekundär", misst: "Hellfeld", stufe: 1, fair: "niedrig",
+    urteil: "Zahl stammt aus einer Pressekonferenz, kein schriftlicher Bericht gefunden. Das BMI-Magazin (7-8/2025) bestätigt 4.865 Anzeigen, nennt aber keine Schadenssumme für 2024." },
+  at_abb: { titel: "BMF Österreich: Amt für Betrugsbekämpfung, Bilanz 2024 (107 Mio. €)", url: "https://www.bmf.gv.at/presse/pressemeldungen/2025/mai/abb-bilanz-2024.html",
+    typ: "Primär", misst: "Hellfeld", stufe: 2, fair: "niedrig (Pressetext)",
+    urteil: "Amtlich. Nur Aufgedecktes, Mischung aus Steuer- und Abgabenbetrug." },
+};
+
+// Fokusländer: Detail-Vergleich
+const FOKUS = {
+  DE: {
+    name: "Deutschland",
+    kontext: [
+      { label: "Bürgergeld-Ausgaben 2024", wert: 46.9, q: "drs1069" },
+      { label: "Bundeshaushalt 2026", wert: 524.5, q: "bh2026" },
+      { label: "Staatsausgaben gesamt 2024 (Bund, Länder, Kommunen, Sozialvers.)", wert: 2138.5, q: "eurostat" },
+    ],
+    posten: [
+      { seite: "sozial", art: "entdeckt", label: "Bürgergeld: Überzahlungen per Datenabgleich 2024", wert: 0.0615, q: "ba2024",
+        info: "75.821 Fälle. Nicht alles davon ist Betrug, manches ist ein Versehen." },
+      { seite: "sozial", art: "geschätzt", label: "Bürgergeld-Betrug inkl. Dunkelfeld", wert: null, q: "ba2024",
+        info: "Es gibt keine offizielle Schätzung. 2024: ca. 101.600 Fälle mit Missbrauch oder Verdacht, davon 226 bandenmäßig (BA). Die Bundesregierung nennt 421 bandenmäßige Fälle (andere Abgrenzung)." },
+      { seite: "steuer", art: "entdeckt", label: "Schwarzarbeit: festgestellter Schaden (Zoll) 2024", wert: 0.766, q: "zoll2024",
+        info: "Enthält entgangene Steuern und Sozialbeiträge. Auch etwas Sozialleistungsbetrug steckt mit drin." },
+      { seite: "steuer", art: "entdeckt", label: "Steuerfahndung: Mehrsteuern 2023", wert: 2.5, q: "stfa2023",
+        info: "34.600 Fälle. Nur was aufgedeckt wurde." },
+      { seite: "steuer", art: "geschätzt", label: "Mehrwertsteuer-Lücke 2023", wert: 31.3, q: "vatgap",
+        info: "9,7 % der fälligen MwSt. Enthält Betrug, aber auch Pleiten und Fehler." },
+      { seite: "steuer", art: "geschätzt", label: "Steuerhinterziehung gesamt (grobe Schätzung)", wert: 100, q: "hib100",
+        info: "Oft genannte Größe, keine amtliche Zahl. Spanne in der Debatte: 30 bis über 200 Mrd. €." },
+    ],
+  },
+  FR: {
+    name: "Frankreich",
+    kontext: [
+      { label: "Staatsausgaben gesamt 2024", wert: 1673.1, q: "eurostat" },
+    ],
+    posten: [
+      { seite: "sozial", art: "entdeckt", label: "CAF (Familienkasse, u. a. RSA): aufgedeckter Betrug 2024", wert: 0.449, q: "caf2024",
+        info: "RSA ist grob das französische Gegenstück zum Bürgergeld." },
+      { seite: "sozial", art: "geschätzt", label: "Leistungsbetrug durch Versicherte (alle Sozialkassen)", wert: 5.0, q: "hcfips2025",
+        info: "36 % von 14 Mrd. € (selbst berechnet). Das ist der Teil, der dem deutschen Bild von „Sozialbetrug“ am nächsten kommt." },
+      { seite: "sozial", art: "geschätzt", label: "Sozialbetrug gesamt (französische Definition)", wert: 14, q: "hcfips2025",
+        info: "52 % davon Beitragsbetrug, v. a. Schwarzarbeit durch Firmen. 36 % Versicherte, 12 % Gesundheitsberufe." },
+      { seite: "steuer", art: "geschätzt", label: "Mehrwertsteuer-Lücke 2023", wert: 12.1, q: "vatgap",
+        info: "5,6 % der fälligen MwSt." },
+      { seite: "steuer", art: "geschätzt", label: "Steuerbetrug gesamt (politische Schätzung)", wert: 70, q: "bocquet",
+        info: "Spanne 60–80 Mrd. €. Keine amtliche Zahl." },
+    ],
+  },
+  AT: {
+    name: "Österreich",
+    kontext: [
+      { label: "Staatsausgaben gesamt 2024", wert: 272.7, q: "eurostat" },
+    ],
+    posten: [
+      { seite: "sozial", art: "entdeckt", label: "Sozialleistungsbetrug: aufgeklärter Schaden 2024", wert: 0.023, q: "at_solbe",
+        info: "Taskforce des Innenministeriums, 4.865 Anzeigen." },
+      { seite: "steuer", art: "entdeckt", label: "Amt für Betrugsbekämpfung: Mehrergebnis 2024", wert: 0.107, q: "at_abb",
+        info: "Steuer- und Abgabenbetrug, nur aufgedeckter Teil." },
+      { seite: "steuer", art: "geschätzt", label: "Mehrwertsteuer-Lücke 2023", wert: 0.392, q: "vatgap",
+        info: "Nur 1,0 % der fälligen MwSt. Eine der kleinsten Lücken in der EU." },
+    ],
+  },
+};
+
+// Alle 27 EU-Staaten: MwSt-Lücke 2023 (EU-Kommission) + Staatsausgaben 2024 (Eurostat)
+// ausgaben: Mrd. €. Nicht-Euro-Länder mit EZB-Jahresdurchschnittskurs 2024 umgerechnet (ungefähr).
+const EU = [
+  { code: "AT", name: "Österreich",   gap: 0.392,  gapPct: 1.0,  ausgaben: 272.7 },
+  { code: "BE", name: "Belgien",      gap: 5.230,  gapPct: 12.3, ausgaben: 335.6 },
+  { code: "BG", name: "Bulgarien",    gap: 0.781,  gapPct: 8.6,  ausgaben: 41.1 },
+  { code: "HR", name: "Kroatien",     gap: 0.875,  gapPct: 7.7,  ausgaben: 41.2 },
+  { code: "CY", name: "Zypern",       gap: 0.101,  gapPct: 3.3,  ausgaben: 13.3 },
+  { code: "CZ", name: "Tschechien",   gap: 2.087,  gapPct: 8.0,  ausgaben: 137.6 },
+  { code: "DK", name: "Dänemark",     gap: 3.314,  gapPct: 8.9,  ausgaben: 185.6 },
+  { code: "EE", name: "Estland",      gap: 0.398,  gapPct: 10.3, ausgaben: 17.5 },
+  { code: "FI", name: "Finnland",     gap: 0.777,  gapPct: 3.0,  ausgaben: 159.5 },
+  { code: "FR", name: "Frankreich",   gap: 12.121, gapPct: 5.6,  ausgaben: 1673.1 },
+  { code: "DE", name: "Deutschland",  gap: 31.295, gapPct: 9.7,  ausgaben: 2138.5 },
+  { code: "GR", name: "Griechenland", gap: 2.532,  gapPct: 11.4, ausgaben: 114.1 },
+  { code: "HU", name: "Ungarn",       gap: 1.484,  gapPct: 7.4,  ausgaben: 97.0 },
+  { code: "IE", name: "Irland",       gap: 1.832,  gapPct: 8.3,  ausgaben: 126.1 },
+  { code: "IT", name: "Italien",      gap: 25.012, gapPct: 15.0, ausgaben: 1108.6 },
+  { code: "LV", name: "Lettland",     gap: 0.220,  gapPct: 5.4,  ausgaben: 18.4 },
+  { code: "LT", name: "Litauen",      gap: 1.048,  gapPct: 15.1, ausgaben: 31.1 },
+  { code: "LU", name: "Luxemburg",    gap: null,   gapPct: null, ausgaben: 40.3 },
+  { code: "MT", name: "Malta",        gap: 0.405,  gapPct: 24.2, ausgaben: 8.7 },
+  { code: "NL", name: "Niederlande",  gap: 5.725,  gapPct: 7.0,  ausgaben: 498.4 },
+  { code: "PL", name: "Polen",        gap: 10.453, gapPct: 16.0, ausgaben: 419.2 },
+  { code: "PT", name: "Portugal",     gap: 0.900,  gapPct: 3.6,  ausgaben: 123.3 },
+  { code: "RO", name: "Rumänien",     gap: 9.201,  gapPct: 30.0, ausgaben: 154.2 },
+  { code: "SK", name: "Slowakei",     gap: 1.087,  gapPct: 10.5, ausgaben: 61.8 },
+  { code: "SI", name: "Slowenien",    gap: 0.264,  gapPct: 4.9,  ausgaben: 31.3 },
+  { code: "ES", name: "Spanien",      gap: 7.771,  gapPct: 7.6,  ausgaben: 725.4 },
+  { code: "SE", name: "Schweden",     gap: 2.712,  gapPct: 5.3,  ausgaben: 282.9 },
+];
+
+</script>
+<script>
+  // ---------- Hilfen ----------
+  const fmt = (mrd) => {
+    if (mrd == null) return "keine Zahl";
+    if (mrd < 1) return (mrd * 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Mio. €";
+    return mrd.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Mrd. €";
+  };
+  const pct = (x) => x == null ? "keine Zahl" : x.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %";
+  const el = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); Object.assign(e, attrs); if (html) e.innerHTML = html; return e; };
+  const tip = document.getElementById("tip");
+  function showTip(ev, html) { tip.innerHTML = html; tip.style.display = "block"; moveTip(ev); }
+  function moveTip(ev) {
+    const x = Math.min(ev.clientX + 14, window.innerWidth - 330);
+    tip.style.left = x + "px"; tip.style.top = (ev.clientY + 14) + "px";
+  }
+  function hideTip() { tip.style.display = "none"; }
+  function hover(node, html) {
+    node.addEventListener("mouseenter", (e) => showTip(e, html));
+    node.addEventListener("mousemove", moveTip);
+    node.addEventListener("mouseleave", hideTip);
+    node.tabIndex = 0;
+    node.addEventListener("focus", () => { const r = node.getBoundingClientRect(); showTip({ clientX: r.left, clientY: r.bottom }, html); });
+    node.addEventListener("blur", hideTip);
+  }
+  const qLink = (k) => `<a href="#q-${k}">Quelle</a>`;
+  const STUFE = { 3: "hoch", 2: "mittel", 1: "niedrig" };
+  const badge = (k) => { const q = QUELLEN[k]; return `<span class="badge s${q.stufe}" title="Datenqualität">${"●".repeat(q.stufe)}${"○".repeat(3 - q.stufe)} ${STUFE[q.stufe]}</span>`; };
+
+  // ---------- 1. Fokusland ----------
+  let fokus = "DE", logSkala = false;
+  const tabs = document.getElementById("fokusTabs");
+  Object.entries(FOKUS).forEach(([code, d]) => {
+    const b = el("button", { className: "chip", textContent: d.name });
+    b.dataset.code = code;
+    b.onclick = () => { fokus = code; renderFokus(); };
+    tabs.append(b);
+  });
+  document.getElementById("skLin").onclick = () => { logSkala = false; renderFokus(); };
+  document.getElementById("skLog").onclick = () => { logSkala = true; renderFokus(); };
+
+  function renderFokus() {
+    const d = FOKUS[fokus];
+    tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.code === fokus));
+    document.getElementById("skLin").setAttribute("aria-pressed", !logSkala);
+    document.getElementById("skLog").setAttribute("aria-pressed", logSkala);
+
+    const tiles = document.getElementById("tiles"); tiles.innerHTML = "";
+    d.kontext.forEach(k => tiles.append(el("div", { className: "tile" },
+      `<div class="v">${fmt(k.wert)}</div><div class="l">${k.label} · ${qLink(k.q)} · ${badge(k.q)}</div>`)));
+
+    const max = Math.max(...d.posten.map(p => p.wert || 0));
+    const minLog = 0.01; // 10 Mio. € als linker Rand der Log-Skala
+    const breite = (w) => logSkala
+      ? Math.max(0, (Math.log10(w) - Math.log10(minLog)) / (Math.log10(max) - Math.log10(minLog))) * 100
+      : (w / max) * 100;
+
+    const box = document.getElementById("fokusBars"); box.innerHTML = "";
+    d.posten.forEach(p => {
+      const row = el("div", { className: "bar" });
+      row.append(el("div", { className: "name" }, `${p.label}<small>${p.art === "entdeckt" ? "aufgedeckt" : "geschätzt"} · ${p.seite === "sozial" ? "Sozialleistungen" : "Steuern/Abgaben"} · Qualität ${badge(p.q)}</small>`));
+      const track = el("div", { className: "track" });
+      if (p.wert == null) {
+        track.append(el("div", { className: "fill leer" }));
+        track.append(el("span", { className: "val", style: "left:8px" }, "keine offizielle Zahl"));
+      } else {
+        const w = breite(p.wert);
+        const f = el("div", { className: "fill " + (p.art === "geschätzt" ? "geschaetzt" : "") });
+        f.style.width = (w * 0.72) + "%";
+        f.style.backgroundColor = p.seite === "sozial" ? "var(--sozial)" : "var(--steuer)";
+        track.append(f);
+        const v = el("span", { className: "val" }, fmt(p.wert));
+        v.style.left = `calc(${w * 0.72}% + 8px)`;
+        track.append(v);
+      }
+      row.append(track);
+      hover(row, `<b>${p.label}</b><br>${fmt(p.wert)}<br>${p.info}<br><br><b>Quelle:</b> ${QUELLEN[p.q].titel}<br><b>Qualität:</b> ${STUFE[QUELLEN[p.q].stufe]} (${QUELLEN[p.q].typ}, ${QUELLEN[p.q].misst})<br>${QUELLEN[p.q].urteil}`);
+      box.append(row);
+    });
+
+    // Fazit: fair vergleichen (gleiche Art)
+    const sum = (seite, art) => d.posten.filter(p => p.seite === seite && p.art === art && p.wert != null).reduce((a, p) => a + p.wert, 0);
+    const so = sum("sozial", "entdeckt"), st = sum("steuer", "entdeckt");
+    const soG = Math.max(0, ...d.posten.filter(p => p.seite === "sozial" && p.art === "geschätzt" && p.wert != null).map(p => p.wert)), stG = d.posten.filter(p => p.seite === "steuer" && p.art === "geschätzt" && p.wert != null).map(p => p.wert);
+    let txt = "";
+    if (so && st) txt += `<b>Aufgedeckt mit aufgedeckt:</b> Bei Steuern/Abgaben wird ${fmt(st)} gefunden, bei Sozialleistungen ${fmt(so)}. Faktor <b>${Math.round(st / so)}</b>.`;
+    else if (so) txt += `<b>Aufgedeckt:</b> Sozialleistungen ${fmt(so)}. Für Steuern fehlt hier eine vergleichbare Hellfeld-Zahl.`;
+    if (stG.length) {
+      txt += `<br><b>Geschätzt:</b> Steuerlücke ${stG.map(fmt).join(" bis ")}`;
+      txt += soG ? `, Sozialbetrug insgesamt ${fmt(soG)} (davon ein großer Teil Schwarzarbeit von Firmen).` : `. Für Sozialbetrug gibt es <b>keine offizielle Schätzung</b>.`;
+    }
+    document.getElementById("fokusFazit").innerHTML = txt;
+  }
+
+  // ---------- 2. EU ----------
+  EU.forEach(l => l.proAusgaben = l.gap == null ? null : l.gap / l.ausgaben * 100);
+  let mass = "gap";
+  const auswahl = new Set(EU.map(l => l.code));
+  const chips = document.getElementById("landChips");
+  const alle = el("button", { className: "chip small", textContent: "Alle" });
+  const fok = el("button", { className: "chip small", textContent: "Nur DE, FR, AT" });
+  alle.onclick = () => { EU.forEach(l => auswahl.add(l.code)); renderEU(); };
+  fok.onclick = () => { auswahl.clear(); ["DE", "FR", "AT"].forEach(c => auswahl.add(c)); renderEU(); };
+  chips.append(alle, fok);
+  EU.slice().sort((a, b) => a.name.localeCompare(b.name, "de")).forEach(l => {
+    const b = el("button", { className: "chip small", textContent: l.code, title: l.name });
+    b.dataset.code = l.code;
+    b.onclick = () => { auswahl.has(l.code) ? auswahl.delete(l.code) : auswahl.add(l.code); renderEU(); };
+    chips.append(b);
+  });
+  document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { mass = b.dataset.m; renderEU(); });
+
+  function renderEU() {
+    document.querySelectorAll("[data-m]").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === mass));
+    chips.querySelectorAll("button[data-code]").forEach(b => b.setAttribute("aria-pressed", auswahl.has(b.dataset.code)));
+    alle.setAttribute("aria-pressed", auswahl.size === EU.length);
+    const daten = EU.filter(l => auswahl.has(l.code)).sort((a, b) => (b[mass] ?? -1) - (a[mass] ?? -1));
+    const max = Math.max(...daten.map(l => l[mass] || 0), 0.0001);
+    const show = (l) => mass === "gap" ? fmt(l.gap) : (mass === "gapPct" ? pct(l.gapPct) : (l.proAusgaben == null ? "keine Zahl" : l.proAusgaben.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " %"));
+    const box = document.getElementById("euBars"); box.innerHTML = "";
+    daten.forEach(l => {
+      const row = el("div", { className: "bar" });
+      row.append(el("div", { className: "name" }, l.name));
+      const track = el("div", { className: "track" });
+      if (l[mass] == null) {
+        track.append(el("div", { className: "fill leer" }));
+        track.append(el("span", { className: "val", style: "left:8px" }, "keine Zahl"));
+      } else {
+        const w = l[mass] / max * 100;
+        const f = el("div", { className: "fill geschaetzt" });
+        f.style.width = (w * 0.72) + "%"; f.style.backgroundColor = "var(--steuer)";
+        if (["DE", "FR", "AT"].includes(l.code)) f.style.boxShadow = "0 0 8px rgba(122,215,255,.6)";
+        track.append(f);
+        const v = el("span", { className: "val" }, show(l));
+        v.style.left = `calc(${w * 0.72}% + 8px)`;
+        track.append(v);
+      }
+      row.append(track);
+      hover(row, `<b>${l.name}</b><br>MwSt-Lücke 2023: ${fmt(l.gap)} (${pct(l.gapPct)} der fälligen MwSt)<br>Staatsausgaben 2024: ${fmt(l.ausgaben)}<br>Lücke in % der Ausgaben: ${l.proAusgaben == null ? "–" : l.proAusgaben.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " %"}`);
+      box.append(row);
+    });
+    if (!daten.length) box.innerHTML = `<p class="note">Kein Land gewählt.</p>`;
+
+    let t = `<table><thead><tr><th>Land</th><th class="num">MwSt-Lücke 2023</th><th class="num">% der fälligen MwSt</th><th class="num">Staatsausgaben 2024</th><th class="num">Lücke in % der Ausgaben</th></tr></thead><tbody>`;
+    daten.forEach(l => t += `<tr><td>${l.name}</td><td class="num">${fmt(l.gap)}</td><td class="num">${pct(l.gapPct)}</td><td class="num">${fmt(l.ausgaben)}</td><td class="num">${l.proAusgaben == null ? "–" : l.proAusgaben.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " %"}</td></tr>`);
+    document.getElementById("euTable").innerHTML = t + "</tbody></table>";
+  }
+
+  // ---------- 6. Quellen ----------
+  const qb = document.querySelector("#quellen tbody");
+  Object.entries(QUELLEN).forEach(([k, q], i) => qb.append(el("tr", { id: "q-" + k },
+    `<td>${i + 1}</td><td><a href="${q.url}" target="_blank" rel="noopener">${q.titel}</a></td><td>${q.typ}<br><small>${q.misst}</small></td><td>${badge(k)}</td><td><small>${q.fair}</small></td><td><small>${q.urteil}</small></td>`)));
+
+  renderFokus(); renderEU();
+</script>
+</body>
+</html>
