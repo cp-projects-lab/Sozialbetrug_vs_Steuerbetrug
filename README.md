@@ -21,15 +21,6 @@ Eine kleine Web-Seite mit Zahlen und Quellen. Läuft auf GitHub Pages, ohne Bibl
 | `index.html` | Alles in einer Datei: Seite, Diagramme, Zahlen und Quellen |
 
 
-## Online stellen (GitHub Pages)
-
-1. Neues Repo `sozial-vs-steuer` anlegen (öffentlich).
-2. `index.html` und `README.md` hochladen (Add file → Upload files).
-3. Settings → Pages → Branch `main`, Ordner `/ (root)` → Save.
-4. Nach ca. 1 Minute: `https://cp-projects-lab.github.io/sozial-vs-steuer/`
-
-Lokal testen: `index.html` doppelklicken. Geht ohne Server.
-
 ## Neues Land hinzufügen
 
 In `index.html` im Abschnitt `DATEN` unter `FOKUS` einen Block kopieren, Werte in Mrd. € eintragen, jede Zahl mit Quelle (`q`) in `QUELLEN`.
